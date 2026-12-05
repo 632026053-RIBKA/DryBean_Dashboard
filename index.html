@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dry Bean ML Dashboard | UKSW</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="brand">
+    <div class="logo-wrap">
+      <img src="{{ url_for('static', filename='images/logo_uksw.png') }}"
+           alt="Logo UKSW"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="logo-fallback">UKSW</span>
+    </div>
+    <div>
+      <div class="university">UNIVERSITAS KRISTEN SATYA WACANA</div>
+      <div class="faculty">Fakultas Sains dan Matematika · Program Studi S2 Sains Data</div>
+      <div class="course">BD003 — Machine Learning · Ganjil 2026/2027</div>
+    </div>
+  </div>
+  <div class="header-tag">RESEARCH DASHBOARD</div>
+</header>
+
+<nav class="nav-bar" aria-label="Navigasi utama">
+  <button class="nav-link active" data-page="home">Home</button>
+  <button class="nav-link" data-page="data">Data</button>
+  <button class="nav-link" data-page="theory">Theory</button>
+  <button class="nav-link" data-page="models">Models</button>
+  <button class="nav-link" data-page="pca">PCA &amp; Cluster</button>
+  <button class="nav-link" data-page="evaluation">Evaluation</button>
+  <button class="nav-link" data-page="prediction">Prediction</button>
+  <button class="nav-link" data-page="cpmk">CPMK</button>
+</nav>
+
+<main class="main">
+
+  <!-- HOME -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="eyebrow">MACHINE LEARNING · MULTICLASS CLASSIFICATION</div>
+      <h1>Dry Bean Classification Dashboard</h1>
+      <p>Analisis stabilitas, generalisasi, dan interpretabilitas model Machine Learning untuk klasifikasi tujuh varietas kacang kering berdasarkan karakteristik morfologi.</p>
+      <div class="hero-meta">
+        <span>UCI Dry Bean Dataset</span>
+        <span>13.611 observasi</span>
+        <span>7 varietas</span>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">OVERVIEW</span>
+        <h2>Ringkasan Dataset</h2>
+      </div>
+      <span class="muted small">Informasi berdasarkan dataset dan eksperimen</span>
+    </div>
+
+    <div class="metric-grid">
+      <article class="metric-card">
+        <span class="metric-icon">▦</span>
+        <strong>13.611</strong>
+        <span>Jumlah observasi</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon">⌗</span>
+        <strong>16</strong>
+        <span>Fitur morfologi</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon">◉</span>
+        <strong>7</strong>
+        <span>Kelas varietas</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon">◇</span>
+        <strong>7</strong>
+        <span>Algoritma diuji</span>
+      </article>
+    </div>
+
+    <div class="two-col">
+      <article class="panel">
+        <div class="panel-title">
+          <h3>Rumusan Masalah</h3>
+          <span class="pill">Penelitian</span>
+        </div>
+        <p>Bagaimana membandingkan kinerja tujuh algoritma Machine Learning serta menganalisis stabilitas, kemampuan generalisasi, dan interpretabilitasnya dalam klasifikasi multikelas varietas kacang kering?</p>
+        <ul class="clean-list">
+          <li>Perbandingan kinerja klasifikasi multikelas</li>
+          <li>Evaluasi konsistensi model</li>
+          <li>Analisis fitur yang berpengaruh terhadap prediksi</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-title">
+          <h3>Distribusi Kelas</h3>
+          <span class="pill">13.611 baris</span>
+        </div>
+        <canvas id="classChart" height="210"></canvas>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-title">
+        <h3>Alur Penelitian</h3>
+        <span class="pill">Workflow</span>
+      </div>
+      <div class="workflow">
+        <div>01<strong>Dataset</strong><small>UCI Dry Bean</small></div>
+        <i>→</i>
+        <div>02<strong>Eksplorasi</strong><small>EDA &amp; visualisasi</small></div>
+        <i>→</i>
+        <div>03<strong>Preprocessing</strong><small>Split &amp; scaling</small></div>
+        <i>→</i>
+        <div>04<strong>Pemodelan</strong><small>7 algoritma</small></div>
+        <i>→</i>
+        <div>05<strong>Evaluasi</strong><small>Metrik &amp; stabilitas</small></div>
+        <i>→</i>
+        <div>06<strong>Prediksi</strong><small>Aplikasi interaktif</small></div>
+      </div>
+    </article>
+
+    <p class="footnote">Catatan: hasil validasi dan hasil pengujian akhir pada data test merupakan dua evaluasi yang berbeda.</p>
+  </section>
+
+
+  <!-- DATASET EXPLORER -->
+  <section class="page" id="data">
+    <h2>Dataset Explorer</h2>
+    <p>Eksplorasi karakteristik dan kualitas Dry Bean Dataset.</p>
+
+    <div class="stats-grid">
+      <div class="card">
+        <h3>13.611</h3>
+        <p>Total Observasi</p>
+      </div>
+      <div class="card">
+        <h3>16</h3>
+        <p>Fitur Prediktor</p>
+      </div>
+      <div class="card">
+        <h3>7</h3>
+        <p>Kelas Varietas</p>
+      </div>
+      <div class="card">
+        <h3>0</h3>
+        <p>Missing Values</p>
+      </div>
+    </div>
+
+    <div class="card data-section">
+      <h3>Statistik Deskriptif</h3>
+      <p>Ringkasan statistik fitur numerik berdasarkan laporan penelitian.</p>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Fitur</th>
+              <th>Mean</th>
+              <th>Std Dev</th>
+              <th>Minimum</th>
+              <th>Maksimum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Area</td><td>53048,28</td><td>29324,10</td><td>20420</td><td>254616</td></tr>
+            <tr><td>Perimeter</td><td>855,28</td><td>214,29</td><td>524,74</td><td>1985,37</td></tr>
+            <tr><td>MajorAxisLength</td><td>320,14</td><td>85,69</td><td>183,60</td><td>738,86</td></tr>
+            <tr><td>MinorAxisLength</td><td>202,27</td><td>44,97</td><td>122,51</td><td>460,20</td></tr>
+            <tr><td>AspectRation</td><td>1,58</td><td>0,25</td><td>1,02</td><td>2,43</td></tr>
+            <tr><td>Compactness</td><td>0,80</td><td>0,06</td><td>0,64</td><td>0,99</td></tr>
+            <tr><td>Solidity</td><td>0,99</td><td>0,005</td><td>0,92</td><td>0,99</td></tr>
+            <tr><td>Extent</td><td>0,75</td><td>0,05</td><td>0,56</td><td>0,87</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="data-description">
+        Statistik yang ditampilkan mencakup delapan fitur yang tercantum
+        dalam laporan penelitian.
+      </p>
+    </div>
+
+    <div class="card data-section">
+      <h3>Analisis Korelasi Antarfitur</h3>
+      <p>Korelasi Pearson digunakan untuk mengetahui hubungan linear antarfitur.</p>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Pasangan Fitur</th>
+              <th>Nilai Korelasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Area – ConvexArea</td><td>0,999939</td></tr>
+            <tr><td>Compactness – ShapeFactor3</td><td>0,998688</td></tr>
+            <tr><td>Perimeter – EquivDiameter</td><td>0,991441</td></tr>
+            <tr><td>AspectRation – Compactness</td><td>0,987703</td></tr>
+            <tr><td>ConvexArea – EquivDiameter</td><td>0,985272</td></tr>
+            <tr><td>Area – EquivDiameter</td><td>0,984974</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="data-description">
+        Terdapat 21 pasangan fitur dengan korelasi absolut di atas 0,90.
+        Hal ini menunjukkan hubungan yang sangat kuat pada beberapa fitur.
+      </p>
+    </div>
+
+    <div class="card data-section">
+      <h3>Analisis Outlier</h3>
+      <p>Analisis outlier dilakukan menggunakan boxplot pada lima fitur:</p>
+      <ul>
+        <li>Area</li>
+        <li>Perimeter</li>
+        <li>MajorAxisLength</li>
+        <li>MinorAxisLength</li>
+        <li>Compactness</li>
+      </ul>
+      <p class="data-description">
+        Pencilan ditemukan pada beberapa fitur, terutama fitur ukuran
+        seperti Area. Seluruh data tetap dipertahankan karena nilai
+        ekstrem belum tentu merupakan kesalahan data.
+      </p>
+    </div>
+
+    <div class="card data-section">
+      <h3>Preprocessing dan Pembagian Data</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Jenis Data</th>
+              <th>Jumlah</th>
+              <th>Persentase</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Training</td><td>9.527</td><td>70%</td></tr>
+            <tr><td>Validation</td><td>2.042</td><td>15%</td></tr>
+            <tr><td>Testing</td><td>2.042</td><td>15%</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>13.611</strong></td><td><strong>100%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="data-description">
+        Dataset dibagi menggunakan proporsi 70:15:15 dengan stratifikasi
+        agar proporsi kelas tetap terjaga pada setiap bagian data.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- THEORY -->
+  <section class="page" id="theory">
+    <div class="page-title">
+      <span class="eyebrow">02 / THEORETICAL FOUNDATION</span>
+      <h1>Machine Learning Theory</h1>
+      <p>Ringkasan konsep algoritma yang digunakan dalam eksperimen.</p>
+    </div>
+
+    <div class="theory-grid">
+      <article class="panel">
+        <h3>Logistic Regression</h3>
+        <p>Klasifikasi probabilistik multikelas menggunakan fungsi Softmax.</p>
+        <code>P(y=k|x) = exp(zₖ) / Σ exp(zⱼ)</code>
+      </article>
+
+      <article class="panel">
+        <h3>Decision Tree</h3>
+        <p>Membentuk aturan keputusan melalui pemilihan pemisahan fitur.</p>
+        <code>IG = H(parent) − Σ wᵢ H(childᵢ)</code>
+      </article>
+
+      <article class="panel">
+        <h3>Random Forest</h3>
+        <p>Menggabungkan prediksi banyak pohon yang dilatih dengan sampel bootstrap.</p>
+        <code>ŷ = majority vote(T₁, …, Tₙ)</code>
+      </article>
+
+      <article class="panel">
+        <h3>K-Nearest Neighbors</h3>
+        <p>Menentukan kelas berdasarkan mayoritas tetangga terdekat.</p>
+        <code>d(x,z) = √Σ(xᵢ − zᵢ)²</code>
+      </article>
+
+      <article class="panel">
+        <h3>Support Vector Machine</h3>
+        <p>Mencari batas keputusan dengan margin maksimum; multikelas dapat memakai strategi OVO/OVR.</p>
+        <code>min ½‖w‖² + CΣξᵢ</code>
+      </article>
+
+      <article class="panel">
+        <h3>Gradient Boosting</h3>
+        <p>Membangun model secara bertahap dengan memperbaiki kesalahan model sebelumnya.</p>
+        <code>Fₘ(x) = Fₘ₋₁(x) + ηhₘ(x)</code>
+      </article>
+
+      <article class="panel">
+        <h3>XGBoost</h3>
+        <p>Boosting berbasis pohon dengan regularisasi pada fungsi objektif.</p>
+        <code>Obj = Σl(yᵢ, ŷᵢ) + ΣΩ(fₖ)</code>
+      </article>
+    </div>
+
+    <div class="notice">
+      Rumus di atas merupakan ringkasan konseptual. Penjelasan lengkap,
+      asumsi, parameter, dan implementasi matematis dicantumkan dalam
+      laporan penelitian.
+    </div>
+  </section>
+
+
+  <!-- MODELS -->
+  <section class="page" id="models">
+    <div class="page-title">
+      <span class="eyebrow">03 / MODELING</span>
+      <h1>Model Comparison</h1>
+      <p>Perbandingan tujuh algoritma berdasarkan hasil validasi.</p>
+    </div>
+
+    <div class="notice">
+      Angka berikut merupakan hasil validasi yang telah diperoleh.
+      Runtime bergantung pada perangkat dan kondisi eksekusi.
+    </div>
+
+    <article class="panel">
+      <h3>Macro F1 Score</h3>
+      <canvas id="modelChart" height="300"></canvas>
+    </article>
+
+    <article class="panel table-panel">
+      <h3>Hasil Validasi Model</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision Macro</th>
+              <th>Recall Macro</th>
+              <th>F1 Macro</th>
+              <th>Runtime (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Gradient Boosting</td><td>0.9251</td><td>0.9423</td><td>0.9369</td><td><b>0.9394</b></td><td>66.2089</td></tr>
+            <tr><td>SVM</td><td><b>0.9265</b></td><td>0.9416</td><td>0.9373</td><td>0.9393</td><td>0.8392</td></tr>
+            <tr><td>XGBoost</td><td>0.9241</td><td>0.9398</td><td>0.9350</td><td>0.9373</td><td>1.7216</td></tr>
+            <tr><td>Logistic Regression</td><td>0.9236</td><td>0.9383</td><td>0.9353</td><td>0.9366</td><td>3.9375</td></tr>
+            <tr><td>Random Forest</td><td>0.9216</td><td>0.9364</td><td>0.9335</td><td>0.9348</td><td>4.4311</td></tr>
+            <tr><td>KNN</td><td>0.9172</td><td>0.9324</td><td>0.9285</td><td>0.9303</td><td>0.1379</td></tr>
+            <tr><td>Decision Tree</td><td>0.8991</td><td>0.9131</td><td>0.9116</td><td>0.9122</td><td>0.5045</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+
+  <!-- PCA & CLUSTER -->
+  <section class="page" id="pca">
+    <div class="page-title">
+      <span class="eyebrow">04 / UNSUPERVISED LEARNING</span>
+      <h1>PCA &amp; Clustering</h1>
+      <p>Analisis struktur data melalui reduksi dimensi dan pengelompokan.</p>
+    </div>
+
+    <div class="section-heading">
+      <h2>Principal Component Analysis (PCA)</h2>
+      <p>Reduksi dimensi untuk memahami variasi data Dry Bean.</p>
+    </div>
+
+    <div class="stats-grid">
+      <article class="panel stat-card">
+        <span class="stat-label">PC1</span>
+        <h2>55,46%</h2>
+        <p>Variansi komponen pertama.</p>
+      </article>
+
+      <article class="panel stat-card">
+        <span class="stat-label">PC2</span>
+        <h2>26,43%</h2>
+        <p>Variansi komponen kedua.</p>
+      </article>
+
+      <article class="panel stat-card">
+        <span class="stat-label">Total Variansi</span>
+        <h2>81,89%</h2>
+        <p>Variansi kumulatif PC1 dan PC2.</p>
+      </article>
+    </div>
+
+    <div class="two-col">
+      <article class="panel">
+        <h3>Kontribusi Komponen Utama</h3>
+
+        <p style="margin-top:20px">PC1 — 55,46%</p>
+        <div style="background:#26334d;border-radius:10px;height:12px;overflow:hidden">
+          <div style="width:55.46%;background:#38bdf8;height:100%;border-radius:10px"></div>
+        </div>
+
+        <p style="margin-top:18px">PC2 — 26,43%</p>
+        <div style="background:#26334d;border-radius:10px;height:12px;overflow:hidden">
+          <div style="width:26.43%;background:#818cf8;height:100%;border-radius:10px"></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3>Interpretasi PCA</h3>
+        <p>Dua komponen utama pertama mampu menjelaskan 81,89% variasi data. Artinya, sebagian besar informasi dataset dapat direpresentasikan dalam dua dimensi.</p>
+      </article>
+    </div>
+
+    <div class="section-heading" style="margin-top:32px">
+      <h2>K-Means Clustering</h2>
+      <p>Evaluasi jumlah cluster menggunakan Inertia dan Silhouette Score.</p>
+    </div>
+
+    <article class="panel table-panel">
+      <h3>Perbandingan Jumlah Cluster K-Means</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Jumlah Cluster (k)</th>
+              <th>Inertia</th>
+              <th>Silhouette Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2</td><td>90971.6848</td><td>0.3957</td></tr>
+            <tr><td><b>3</b></td><td>66219.2425</td><td><b>0.4042</b></td></tr>
+            <tr><td>4</td><td>53467.6537</td><td>0.3422</td></tr>
+            <tr><td>5</td><td>43310.1945</td><td>0.3570</td></tr>
+            <tr><td>6</td><td>38340.7163</td><td>0.3611</td></tr>
+            <tr><td>7</td><td>33911.2025</td><td>0.3116</td></tr>
+            <tr><td>8</td><td>31423.8251</td><td>0.3047</td></tr>
+            <tr><td>9</td><td>29148.2220</td><td>0.3049</td></tr>
+            <tr><td>10</td><td>27648.8203</td><td>0.2899</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice">
+        K-Means memperoleh Silhouette Score tertinggi sebesar 0.4042
+        pada k = 3. Berdasarkan metrik ini, tiga cluster menjadi pilihan
+        terbaik dari jumlah cluster yang diuji.
+      </div>
+    </article>
+
+    <div class="section-heading" style="margin-top:32px">
+      <h2>Hierarchical Clustering</h2>
+      <p>Evaluasi struktur cluster menggunakan Silhouette Score, ARI, dan NMI.</p>
+    </div>
+
+    <article class="panel table-panel">
+      <h3>Perbandingan Hierarchical Clustering</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Jumlah Cluster (k)</th>
+              <th>Silhouette</th>
+              <th>ARI</th>
+              <th>NMI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2</td><td>0.3951</td><td>0.2982</td><td>0.4619</td></tr>
+            <tr><td><b>3</b></td><td><b>0.4069</b></td><td>0.3286</td><td>0.5357</td></tr>
+            <tr><td>4</td><td>0.3357</td><td>0.4530</td><td>0.6326</td></tr>
+            <tr><td>5</td><td>0.3438</td><td>0.5498</td><td>0.7078</td></tr>
+            <tr><td>6</td><td>0.2639</td><td>0.6758</td><td>0.7313</td></tr>
+            <tr><td>7</td><td>0.2710</td><td>0.6655</td><td>0.7210</td></tr>
+            <tr><td>8</td><td>0.2625</td><td>0.7020</td><td>0.7414</td></tr>
+            <tr><td>9</td><td>0.2594</td><td>0.6761</td><td>0.7254</td></tr>
+            <tr><td>10</td><td>0.2181</td><td>0.5822</td><td>0.6949</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice">
+        Silhouette Score tertinggi diperoleh pada k = 3 sebesar 0.4069.
+        ARI dan NMI tertinggi pada tabel diperoleh pada k = 8,
+        masing-masing sebesar 0.7020 dan 0.7414.
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Interpretasi Hasil Clustering</h3>
+      <ul class="clean-list">
+        <li>K-Means menghasilkan Silhouette Score tertinggi pada tiga cluster.</li>
+        <li>Hierarchical Clustering juga menghasilkan Silhouette Score tertinggi pada tiga cluster.</li>
+        <li>ARI dan NMI tertinggi pada Hierarchical Clustering terdapat pada delapan cluster.</li>
+        <li>Jumlah cluster terbaik dapat berbeda bergantung pada metrik evaluasi yang digunakan.</li>
+      </ul>
+    </article>
+  </section>
+
+
+  <!-- EVALUATION -->
+  <section class="page" id="evaluation">
+    <div class="page-title">
+      <span class="eyebrow">05 / MODEL EVALUATION</span>
+      <h1>Evaluation &amp; Interpretability</h1>
+      <p>Evaluasi kinerja, konsistensi, dan kemampuan generalisasi model.</p>
+    </div>
+
+    <div class="section-heading">
+      <h2>Perbandingan Kinerja Model</h2>
+      <p>Hasil validasi tujuh algoritma.</p>
+    </div>
+
+    <article class="panel table-panel">
+      <h3>Hasil Validasi Model</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision Macro</th>
+              <th>Recall Macro</th>
+              <th>F1 Macro</th>
+              <th>Runtime (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Gradient Boosting</td><td>0.9251</td><td>0.9423</td><td>0.9369</td><td><b>0.9394</b></td><td>66.2089</td></tr>
+            <tr><td>SVM</td><td><b>0.9265</b></td><td>0.9416</td><td>0.9373</td><td>0.9393</td><td>0.8392</td></tr>
+            <tr><td>XGBoost</td><td>0.9241</td><td>0.9398</td><td>0.9350</td><td>0.9373</td><td>1.7216</td></tr>
+            <tr><td>Logistic Regression</td><td>0.9236</td><td>0.9383</td><td>0.9353</td><td>0.9366</td><td>3.9375</td></tr>
+            <tr><td>Random Forest</td><td>0.9216</td><td>0.9364</td><td>0.9335</td><td>0.9348</td><td>4.4311</td></tr>
+            <tr><td>KNN</td><td>0.9172</td><td>0.9324</td><td>0.9285</td><td>0.9303</td><td>0.1379</td></tr>
+            <tr><td>Decision Tree</td><td>0.8991</td><td>0.9131</td><td>0.9116</td><td>0.9122</td><td>0.5045</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="section-heading" style="margin-top:32px">
+      <h2>Robustness Analysis</h2>
+      <p>Pengujian konsistensi hasil SVM menggunakan beberapa random seed.</p>
+    </div>
+
+    <article class="panel table-panel">
+      <h3>Hasil Pengujian Random Seed</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Random Seed</th>
+              <th>Accuracy</th>
+              <th>Macro F1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>10</td><td>0.9256</td><td>0.9378</td></tr>
+            <tr><td>21</td><td>0.9358</td><td>0.9447</td></tr>
+            <tr><td>42</td><td>0.9270</td><td>0.9389</td></tr>
+            <tr><td>55</td><td>0.9236</td><td>0.9353</td></tr>
+            <tr><td>100</td><td>0.9339</td><td>0.9421</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice">
+        Hasil pengujian menunjukkan bahwa nilai Accuracy dan Macro F1
+        relatif konsisten pada lima random seed yang diuji.
+      </div>
+    </article>
+
+    <div class="two-col" style="margin-top:24px">
+      <article class="panel">
+        <h3>Interpretasi Evaluasi</h3>
+        <ul class="clean-list">
+          <li>Gradient Boosting memperoleh Macro F1 tertinggi pada hasil validasi.</li>
+          <li>SVM memperoleh Accuracy tertinggi pada hasil validasi.</li>
+          <li>Perbedaan hasil antar-random seed dapat digunakan untuk mengamati sensitivitas model terhadap pembagian data.</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h3>Evaluasi Lanjutan</h3>
+        <ul class="clean-list">
+          <li>Confusion matrix untuk melihat kesalahan klasifikasi setiap kelas.</li>
+          <li>Learning curve untuk menganalisis pengaruh jumlah data training.</li>
+          <li>Permutation importance untuk melihat kontribusi fitur.</li>
+          <li>Analisis robustness terhadap perubahan fitur.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="notice warning">
+      Hasil validasi dan robustness di atas tidak boleh disamakan dengan
+      hasil pengujian test. Confusion matrix, learning curve, dan
+      interpretabilitas fitur perlu ditampilkan berdasarkan output
+      eksperimen yang sesuai.
+    </div>
+  </section>
+
+
+  <!-- PREDICTION -->
+  <section class="page" id="prediction">
+    <div class="page-title">
+      <span class="eyebrow">06 / INFERENCE</span>
+      <h1>Bean Variety Prediction</h1>
+      <p>Masukkan 16 fitur morfologi untuk memprediksi varietas kacang kering.</p>
+    </div>
+
+    <div class="notice warning">
+      Agar prediksi benar-benar berjalan, pipeline model terlatih perlu
+      disimpan sebagai <code>models/drybean_pipeline.joblib</code>.
+    </div>
+
+    <form id="predictionForm" class="panel">
+      <div class="form-head">
+        <h3>Input Karakteristik Morfologi</h3>
+        <span class="pill">16 fitur numerik</span>
+      </div>
+
+      <div id="featureInputs" class="input-grid"></div>
+
+      <button class="primary-btn" type="submit">Jalankan Prediksi</button>
+
+      <div id="predictionResult" class="prediction-result" aria-live="polite"></div>
+    </form>
+  </section>
+
+
+  <!-- CPMK -->
+  <section class="page" id="cpmk">
+    <div class="page-title">
+      <span class="eyebrow">07 / SCIENTIFIC ACCOUNTABILITY</span>
+      <h1>CPMK &amp; Pertanggungjawaban Ilmiah</h1>
+      <p>Dokumentasi bukti proses, pemahaman, modifikasi, dan pengujian aplikasi.</p>
+    </div>
+
+    <article class="panel table-panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>CPMK</th>
+              <th>Bukti yang perlu ditampilkan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CPMK 1</td>
+              <td>Laporan pertanggungjawaban, dokumentasi kode, dan modifikasi program</td>
+              <td><span class="status pending">Perlu dilengkapi</span></td>
+            </tr>
+            <tr>
+              <td>CPMK 2</td>
+              <td>EDA, kajian teori, dan eksperimen algoritma</td>
+              <td><span class="status progress">Sebagian tersedia</span></td>
+            </tr>
+            <tr>
+              <td>CPMK 3</td>
+              <td>Pipeline, komparasi, PCA, K-Means, dan hierarchical clustering</td>
+              <td><span class="status progress">Sebagian tersedia</span></td>
+            </tr>
+            <tr>
+              <td>CPMK 4</td>
+              <td>Cross-validation, tuning, confusion matrix, learning curve, robustness</td>
+              <td><span class="status pending">Perlu dilengkapi</span></td>
+            </tr>
+            <tr>
+              <td>CPMK 5</td>
+              <td>Uji minimal tiga contoh data dan demonstrasi aplikasi browser</td>
+              <td><span class="status pending">Perlu dilengkapi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Logbook Penelitian</h3>
+      <p>Tambahkan tanggal, aktivitas, hasil, kendala, dan bukti setiap tahap pengerjaan pada laporan atau dokumen logbook terpisah.</p>
+    </article>
+  </section>
+
+
+  <footer>
+    Dry Bean Machine Learning Research Dashboard · UKSW · 2026/2027
+  </footer>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
